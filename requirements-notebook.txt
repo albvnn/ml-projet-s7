@@ -1,0 +1,6 @@
+# Dépendances supplémentaires pour exécuter le notebook
+-r requirements.txt
+matplotlib==3.10.6
+seaborn==0.13.2
+statsmodels==0.14.5
+jupyter
