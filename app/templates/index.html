@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prédiction de la qualité du vin</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Prédiction de la qualité du vin</h1>
+    <p class="sub">Saisissez les mesures physico-chimiques d'un vin : le modèle estime la probabilité qu'il obtienne une note ≥ 7/10.</p>
+    <p class="meta">Modèle : <strong>{{ model.model_name }}</strong> · seuil de décision {{ '%.2f'|format(model.threshold) }}
+      {% if model.metrics %} · F1 test {{ '%.3f'|format(model.metrics.f1) }} · ROC-AUC test {{ '%.3f'|format(model.metrics.roc_auc) }}{% endif %}</p>
+  </header>
+
+  <div class="layout">
+    <form method="post" action="/">
+      <div class="examples">
+        Exemples :
+        {% for name in examples %}<a href="/?exemple={{ name|urlencode }}">{{ name }}</a>{% endfor %}
+      </div>
+
+      <fieldset class="type">
+        <legend>Type de vin</legend>
+        <label><input type="radio" name="type" value="red" {% if values.get('type', 'red') == 'red' %}checked{% endif %}> Rouge</label>
+        <label><input type="radio" name="type" value="white" {% if values.get('type') == 'white' %}checked{% endif %}> Blanc</label>
+      </fieldset>
+
+      <div class="grid">
+        {% for key, label, unit, step in fields %}
+        <label class="field">
+          <span>{{ label }} {% if unit %}<small>({{ unit }})</small>{% endif %}</span>
+          <input type="number" name="{{ key }}" step="any" min="0" required value="{{ values.get(key, '') }}">
+          <small class="range">plage observée : {{ ranges[key][0] }} – {{ ranges[key][1] }}</small>
+        </label>
+        {% endfor %}
+      </div>
+      <button type="submit">Prédire</button>
+    </form>
+
+    <section class="result" aria-live="polite">
+      {% if error %}
+        <div class="card error"><h2>Saisie invalide</h2><p>{{ error }}</p></div>
+      {% elif result %}
+        <div class="card {{ 'good' if result.prediction else 'bad' }}">
+          <h2>{{ result.label|capitalize }}</h2>
+          <p class="proba">{{ '%.0f'|format(result.probability_good * 100) }} %</p>
+          <p>probabilité estimée d'être un bon vin (note ≥ 7)</p>
+          <div class="bar"><div style="width: {{ result.probability_good * 100 }}%"></div>
+            <span class="threshold" style="left: {{ result.threshold * 100 }}%" title="seuil"></span></div>
+          <p class="small">Le vin est classé « bon » si la probabilité dépasse le seuil de {{ '%.0f'|format(result.threshold * 100) }} %.</p>
+          {% for w in result.warnings %}<p class="warn">⚠ {{ w }}</p>{% endfor %}
+        </div>
+      {% else %}
+        <div class="card empty"><p>Le résultat s'affichera ici.</p></div>
+      {% endif %}
+      <p class="api">API : <code>POST /api/predict</code> avec un objet JSON contenant <code>type</code> et les 11 mesures.</p>
+    </section>
+  </div>
+  <footer>Projet Machine Learning 1 — EFREI 2026-2027 · Mathieu Dubust, Alban Pascal, Noah Delhi · Données : UCI Wine Quality</footer>
+</main>
+</body>
+</html>
