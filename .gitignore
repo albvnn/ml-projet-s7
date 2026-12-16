@@ -6,3 +6,8 @@ __pycache__/
 venv/
 .DS_Store
 ~$*.docx
+
+# Compilation LaTeX du rapport (le PDF final est dans reports/)
+reports/rapport/*.pdf
+reports/rapport/*.log
+reports/rapport/*.aux

@@ -1,0 +1,854 @@
+% =====================================================================
+%  Rapport technique — Classification de la qualité du vin
+%  Compilation :  tectonic rapport.tex   (ou xelatex / lualatex)
+%  puis copier rapport.pdf vers reports/Rapport_technique_qualite_vin.pdf
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+% ------------------------------------------------------------- Paquets
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage[french]{babel}
+\usepackage{libertinus}
+\usepackage[a4paper,top=2.7cm,bottom=2.7cm,left=2.5cm,right=2.5cm,headheight=14pt,headsep=0.9cm,footskip=1.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array}
+\usepackage[table]{xcolor}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{pifont}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.misc}
+\usepackage{microtype}
+\usepackage{tocloft}
+\usepackage{hyperref}
+
+\graphicspath{{../figures/}}
+
+% ------------------------------------------------------------- Couleurs
+% Une seule couleur d'accent (bordeaux), utilisée avec parcimonie.
+\definecolor{vin}{HTML}{7B1E3A}
+\definecolor{vinpale}{HTML}{FAF5F6}
+\definecolor{encre}{HTML}{1E1E1E}
+\definecolor{gris}{HTML}{707070}
+\definecolor{filet}{HTML}{C8C8C8}
+\definecolor{fond}{HTML}{F6F6F6}
+
+\color{encre}
+\hypersetup{colorlinks=true,linkcolor=encre,urlcolor=vin,citecolor=encre,
+  pdftitle={Classification de la qualité du vin},
+  pdfauthor={Mathieu Dubust, Alban Pascal, Noah Delhi}}
+
+% ------------------------------------------------------------- Mise en page du texte
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em plus 0.15em}
+\linespread{1.08}
+\setlength{\intextsep}{14pt plus 3pt minus 2pt}  % espace autour des figures/tableaux [H]
+\setlength{\abovecaptionskip}{6pt}
+\setlength{\belowcaptionskip}{0pt}
+
+% ------------------------------------------------------------- Titres
+% Chaque partie commence sur une nouvelle page.
+\newcommand{\sectionbreak}{\clearpage}
+\titleformat{\section}[block]
+  {\sffamily\bfseries\LARGE}
+  {\textcolor{vin}{\thesection}}{0.7em}{}
+  [\vspace{4pt}{\color{filet}\titlerule[0.6pt]}]
+\titleformat{\subsection}
+  {\sffamily\bfseries\large}{\textcolor{gris}{\thesubsection}}{0.7em}{}
+\titleformat{\subsubsection}[runin]
+  {\sffamily\bfseries}{}{0pt}{}[.]
+\titlespacing*{\section}{0pt}{0pt}{1.2em}
+\titlespacing*{\subsection}{0pt}{1.6em plus 0.4em}{0.5em}
+\titlespacing*{\subsubsection}{0pt}{0.9em}{0.6em}
+
+% Chapeau introductif sous le titre de partie
+\newcommand{\chapeau}[1]{{\itshape\color{gris}#1\par}\vspace{0.6em}}
+
+% ------------------------------------------------------------- Sommaire
+\renewcommand{\cfttoctitlefont}{\sffamily\bfseries\LARGE}
+\setlength{\cftaftertoctitleskip}{1.2em}
+\setlength{\cftbeforesecskip}{0.55em}
+\setlength{\cftbeforesubsecskip}{0.1em}
+\renewcommand{\cftsecfont}{\sffamily\bfseries}
+\renewcommand{\cftsecpagefont}{\sffamily\bfseries}
+\renewcommand{\cftsubsecfont}{\small}
+\renewcommand{\cftsubsecpagefont}{\small}
+\renewcommand{\cftsubsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftdotsep}{3}
+
+% ------------------------------------------------------------- En-têtes et pieds de page
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{gris}Classification de la qualité du vin}
+\fancyhead[R]{\small\sffamily\color{gris}\nouppercase{\rightmark}}
+\fancyfoot[C]{\small\sffamily\color{gris}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{filet}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\sectionmark}[1]{\markright{\thesection.\ #1}}
+\renewcommand{\subsectionmark}[1]{}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\sffamily\color{gris}\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% ------------------------------------------------------------- Légendes, listes, tableaux
+\captionsetup{font={small},labelfont={bf,sf},labelsep=period,justification=centering,skip=6pt}
+\captionsetup[table]{position=top}
+\setlist{itemsep=3pt,topsep=4pt,parsep=0pt}
+\setlist[itemize]{leftmargin=1.3em,label=\textcolor{vin}{\rule[0.3ex]{0.38em}{0.38em}}}
+\setlist[enumerate]{leftmargin=1.6em,label=\textcolor{vin}{\sffamily\bfseries\arabic*.}}
+\renewcommand{\arraystretch}{1.22}
+\setlength{\tabcolsep}{5pt}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\tete}[1]{{\sffamily\bfseries\small #1}}
+\newcommand{\retenu}{\rowcolor{vinpale}}
+\newcommand{\ok}{\ding{51}}
+\renewcommand{\toprule}{\arrayrulecolor{encre}\specialrule{0.9pt}{0pt}{2pt}}
+\renewcommand{\bottomrule}{\arrayrulecolor{encre}\specialrule{0.9pt}{2pt}{0pt}}
+\renewcommand{\midrule}{\arrayrulecolor{filet}\specialrule{0.5pt}{1pt}{2pt}\arrayrulecolor{encre}}
+
+% ------------------------------------------------------------- Raccourcis
+\newcommand{\var}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\SO}{SO\textsubscript{2}}
+\newcommand{\modele}[1]{\textsf{#1}}
+\newcommand{\cle}[1]{\textbf{#1}}           % notion clé
+\newcommand{\val}[1]{\textbf{#1}}           % valeur importante
+
+% ------------------------------------------------------------- Encadrés
+\newtcolorbox{retenir}[1][À retenir]{enhanced,breakable,colback=fond,colframe=fond,
+  borderline west={2.2pt}{0pt}{vin},arc=0pt,outer arc=0pt,
+  left=10pt,right=10pt,top=6pt,bottom=6pt,before skip=10pt,after skip=12pt,
+  fonttitle=\sffamily\bfseries\small,coltitle=vin,
+  title={#1},attach title to upper={\par\vspace{3pt}}}
+
+\newcommand{\tuile}[2]{%
+  \begin{tcolorbox}[enhanced,colback=white,colframe=filet,boxrule=0.5pt,arc=2pt,
+    width=\linewidth,halign=center,valign=center,height=2cm,left=2pt,right=2pt]
+    {\sffamily\bfseries\fontsize{20}{22}\selectfont\color{vin}#1}\par\vspace{3pt}
+    {\sffamily\footnotesize\color{gris}#2}
+  \end{tcolorbox}}
+
+% =====================================================================
+\begin{document}
+
+% ------------------------------------------------------------- Page de titre
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[vin] (current page.north west) rectangle ([yshift=-8.4cm]current page.north east);
+  \node[anchor=north west,text=white,font=\sffamily\small,xshift=2.5cm,yshift=-1.9cm]
+    at (current page.north west) {EFREI Paris \enspace·\enspace Machine Learning 1 \enspace·\enspace Année 2026--2027};
+  \node[anchor=north west,text=white,xshift=2.5cm,yshift=-3.6cm,align=left]
+    at (current page.north west) {%
+      {\sffamily\bfseries\fontsize{30}{35}\selectfont Classification de la}\\[2pt]
+      {\sffamily\bfseries\fontsize{30}{35}\selectfont qualité du vin}\\[12pt]
+      {\sffamily\large Rapport technique}};
+\end{tikzpicture}
+
+\vspace*{7.6cm}
+
+{\sffamily\small
+\begin{tabular}{@{}p{5.2cm}@{}p{9cm}@{}}
+  \textcolor{gris}{AUTEURS} & \textcolor{gris}{DONNÉES}\\[3pt]
+  \normalsize Mathieu Dubust & \normalsize \textit{Wine Quality}, UCI Machine Learning Repository\\
+  \normalsize Alban Pascal   & \normalsize 6\,497 vins rouges et blancs \textit{Vinho Verde}\\
+  \normalsize Noah Delhi     & \normalsize 11 mesures physico-chimiques par vin\\[14pt]
+  \textcolor{gris}{CODE SOURCE} & \textcolor{gris}{MODÈLE RETENU}\\[3pt]
+  \normalsize \href{https://github.com/albvnn/ml-projet-s7}{github.com/albvnn/ml-projet-s7} & \normalsize SVM à noyau RBF, seuil de décision 0,25
+\end{tabular}}
+
+\vfill
+
+\begin{tcolorbox}[enhanced,colback=fond,colframe=fond,arc=0pt,left=14pt,right=14pt,top=12pt,bottom=12pt]
+{\sffamily\bfseries Résumé}\par\vspace{5pt}
+\small Ce projet cherche à prédire si un vin est \textbf{bon} (note $\geq 7/10$) à partir de ses seules mesures de laboratoire. Après le nettoyage des données (\textbf{18\,\% de doublons} retirés), une analyse exploratoire et une sélection de variables, nous comparons six modèles de classification : \modele{Logistic Regression}, \modele{k-NN}, \modele{Decision Tree}, \modele{Naive Bayes}, \modele{SVM} et \modele{Random Forest}. Les hyperparamètres sont optimisés par \textit{Grid Search} et \textit{Random Search} en validation croisée, puis le seuil de décision est ajusté pour tenir compte du déséquilibre des classes. Le modèle retenu, un \textbf{SVM à noyau RBF}, atteint sur le jeu de test un \textbf{F1-score de 0,583}, un rappel de 0,767 et une ROC-AUC de 0,851.
+
+\vspace{6pt}
+{\footnotesize\color{gris}\textbf{Mots-clés :} classification binaire, classes déséquilibrées, sélection de variables, SVM, validation croisée, compromis biais/variance.}
+\end{tcolorbox}
+\end{titlepage}
+
+% ------------------------------------------------------------- Sommaire
+\thispagestyle{plain}
+{\renewcommand{\contentsname}{Sommaire}
+\setcounter{tocdepth}{2}
+\setlength{\parskip}{0pt}\linespread{1.0}\selectfont
+\tableofcontents}
+
+
+
+% =====================================================================
+\section{Introduction}
+\chapeau{Cette partie présente l'objectif du projet, le jeu de données utilisé et la démarche suivie.}
+
+\subsection{Contexte et objectif}
+La qualité d'un vin dépend de nombreux paramètres physico-chimiques : acidité, pH, teneur en alcool, sucre résiduel, soufre, etc. Ces grandeurs se mesurent facilement en laboratoire, alors que la note de qualité demande une \textit{dégustation} par des experts, plus coûteuse et plus subjective.
+
+L'objectif de ce projet est donc de \cle{prédire si un vin est bon}, c'est-à-dire noté \val{au moins 7 sur 10}, à partir de ces seules mesures. Il s'agit d'un problème de \cle{classification binaire supervisée}.
+
+\subsection{Données}
+Nous utilisons le jeu \textit{Wine Quality} de l'UCI \cite{cortez}, qui décrit des vins portugais \textit{Vinho Verde} : \val{1\,599 rouges} et \val{4\,898 blancs}. Chaque vin est caractérisé par \val{11 mesures continues} et par une note de qualité entre 0 et 10, qui est la \textit{médiane} d'au moins trois évaluations de dégustateurs.
+
+Les rouges et les blancs sont fournis dans deux fichiers séparés. Nous les avons réunis en ajoutant le type de vin comme variable explicative : on obtient ainsi presque deux fois plus d'exemples, et le modèle peut tirer parti des différences entre les deux familles. Le tableau~\ref{tab:variables} liste les variables.
+
+\begin{table}[H]
+\centering\small
+\caption{Variables du jeu de données.}
+\label{tab:variables}
+\begin{tabularx}{0.88\linewidth}{l L c}
+\toprule
+\tete{Variable} & \tete{Description} & \tete{Unité}\\
+\midrule
+\var{fixed_acidity} & Acidité fixe (surtout acide tartrique) & g/L\\
+\var{volatile_acidity} & Acidité volatile (acide acétique) & g/L\\
+\var{citric_acid} & Acide citrique & g/L\\
+\var{residual_sugar} & Sucre résiduel après fermentation & g/L\\
+\var{chlorides} & Chlorures (sel) & g/L\\
+\var{free_sulfur_dioxide} & \SO{} libre & mg/L\\
+\var{total_sulfur_dioxide} & \SO{} total (libre + lié) & mg/L\\
+\var{density} & Densité & g/cm\textsuperscript{3}\\
+\var{ph} & pH & --\\
+\var{sulphates} & Sulfates & g/L\\
+\var{alcohol} & Teneur en alcool & \% vol.\\
+\midrule
+\var{is_red} & Type de vin, ajouté par nous (1 = rouge, 0 = blanc) & 0 / 1\\
+\var{quality} & Note de qualité, d'où est tirée la cible & 0 à 10\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Démarche}
+La figure~\ref{fig:pipeline} résume les étapes du projet, qui suivent celles du sujet. Un point de méthode guide l'ensemble : le jeu de test est mis de côté \textbf{dès le début} et n'intervient dans \textbf{aucune décision} (choix des variables, des hyperparamètres ou du seuil). Il sert uniquement à mesurer la performance finale.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  etape/.style={rounded rectangle,draw=encre!70,fill=white,line width=0.6pt,font=\sffamily\footnotesize,
+                minimum height=0.95cm,text width=2.1cm,align=center},
+  fleche/.style={-{Stealth[length=2mm]},line width=0.7pt,color=encre!70}]
+  \node[etape] (a) {Données UCI\\rouge + blanc};
+  \node[etape,right=0.42cm of a] (b) {Nettoyage\\doublons, cible};
+  \node[etape,right=0.42cm of b] (c) {Découpage\\80 / 20 stratifié};
+  \node[etape,right=0.42cm of c] (d) {Sélection\\de variables};
+  \node[etape,below=0.85cm of d] (e) {Prétraitement\\écrêtage, log, $z$};
+  \node[etape,left=0.42cm of e] (f) {6 modèles\\CV à 5 plis};
+  \node[etape,left=0.42cm of f] (g) {Optimisation\\Grid / Random};
+  \node[etape,left=0.42cm of g,fill=vin,draw=vin,text=white] (h) {Seuil ajusté\\modèle final};
+  \draw[fleche] (a)--(b); \draw[fleche] (b)--(c); \draw[fleche] (c)--(d);
+  \draw[fleche] (d)--(e); \draw[fleche] (e)--(f); \draw[fleche] (f)--(g); \draw[fleche] (g)--(h);
+\end{tikzpicture}
+\caption{Démarche suivie. Toutes les étapes après le découpage n'utilisent que le jeu d'apprentissage.}
+\label{fig:pipeline}
+\end{figure}
+
+Nous comparons les \textbf{cinq modèles vus en cours} (\modele{Logistic Regression}, \modele{k-NN}, \modele{Decision Tree}, \modele{Naive Bayes} et \modele{SVM}), auxquels nous ajoutons une \modele{Random Forest} comme point de comparaison. Toutes les étapes aléatoires utilisent la graine 42, ce qui rend les résultats reproductibles.
+
+% =====================================================================
+\section{Préparation des données}
+\chapeau{Avant toute modélisation, nous vérifions la qualité des données : valeurs manquantes, doublons, valeurs aberrantes, puis nous construisons la variable cible.}
+
+\subsection{Statistiques descriptives}
+Les variables ont des \cle{échelles très différentes} : la densité varie autour de 0,995 avec un écart-type de 0,003, alors que le \SO{} total va de 6 à 440~mg/L. Une standardisation sera donc nécessaire pour les modèles à base de distances. Plusieurs variables ont aussi une moyenne nettement supérieure à leur médiane (sucre résiduel : 5,4 contre 3,0~g/L), signe de \cle{distributions asymétriques à droite}.
+
+Les deux types de vin ont des profils chimiques distincts :
+\begin{itemize}
+  \item les \textbf{rouges} contiennent plus d'acidité volatile (0,53 contre 0,28~g/L), de chlorures et de sulfates ;
+  \item les \textbf{blancs} contiennent beaucoup plus de sucre résiduel (6,4 contre 2,5~g/L) et de \SO{} total (138 contre 46~mg/L).
+\end{itemize}
+
+\subsection{Valeurs manquantes et doublons}
+Le jeu ne contient \textbf{aucune valeur manquante} : aucune imputation n'est nécessaire.
+
+En revanche, \val{1\,177 lignes (18\,\%)} sont des \cle{doublons exacts} (mêmes mesures, même note, même type). Nous les retirons. Conservés, ils pourraient se retrouver à la fois dans le jeu d'apprentissage et dans le jeu de test : le modèle serait alors évalué sur des vins qu'il a déjà vus, ce qui gonflerait artificiellement les scores, surtout pour \modele{k-NN} et les arbres profonds. Il reste \val{5\,320 vins}, dont 1\,359 rouges et 3\,961 blancs.
+
+\subsection{Valeurs aberrantes}
+Nous appliquons deux règles de détection classiques :
+\begin{itemize}
+  \item la \textbf{règle de Tukey}, qui signale les valeurs en dehors de $[\,Q_1 - 1{,}5\,\mathrm{IQR}\ ;\ Q_3 + 1{,}5\,\mathrm{IQR}\,]$ ;
+  \item le \textbf{z-score}, qui signale les valeurs telles que $|z| > 3$ avec $z = (x-\bar x)/s$.
+\end{itemize}
+
+\begin{table}[H]
+\centering\small
+\caption{Valeurs aberrantes détectées sur les 5\,320 vins, par ordre décroissant.}
+\label{tab:outliers}
+\begin{tabularx}{0.78\linewidth}{l C C C C}
+\toprule
+\tete{Variable} & \tete{Tukey} & \tete{\% Tukey} & \tete{$|z|>3$} & \tete{Asymétrie}\\
+\midrule
+\var{fixed_acidity} & 304 & 5,7 & 108 & 1,65\\
+\var{volatile_acidity} & 279 & 5,2 & 77 & 1,50\\
+\var{chlorides} & 237 & 4,5 & 94 & \textbf{5,34}\\
+\var{sulphates} & 163 & 3,1 & 63 & 1,81\\
+\var{citric_acid} & 143 & 2,7 & 26 & 0,48\\
+\var{residual_sugar} & 141 & 2,7 & 42 & 1,71\\
+\var{ph} & 49 & 0,9 & 32 & 0,39\\
+\var{free_sulfur_dioxide} & 44 & 0,8 & 27 & 1,36\\
+\var{total_sulfur_dioxide} & 10 & 0,2 & 8 & 0,06\\
+\var{density} & 3 & 0,1 & 3 & 0,67\\
+\var{alcohol} & 1 & 0,0 & 2 & 0,55\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\linewidth]{boxplots_par_type}
+\caption{Boxplots des variables par type de vin.}
+\label{fig:boxtype}
+\end{figure}
+
+Une grande partie de ces valeurs s'explique simplement par le \textbf{mélange des rouges et des blancs} (figure~\ref{fig:boxtype}) : une acidité volatile de 0,7~g/L est rare pour un blanc mais courante pour un rouge. Les valeurs vraiment extrêmes restent \textit{chimiquement plausibles}, par exemple un blanc à 65,8~g/L de sucre (un vin doux, de densité cohérente) ou un blanc à 289~mg/L de \SO{} libre, noté 3/10.
+
+\begin{retenir}
+Nous ne supprimons \textbf{aucune ligne} : ces valeurs sont réelles et informatives. Le prétraitement limitera plutôt leur influence, par écrêtage et transformation logarithmique (section~\ref{sec:pretraitement}).
+\end{retenir}
+
+\subsection{Encodage et variable cible}
+La seule variable catégorielle est le \textbf{type de vin}. Comme elle n'a que deux modalités, un encodage binaire \var{is_red} est équivalent à un \textit{one-hot encoding}, sans colonne redondante.
+
+Conformément au sujet, la cible est obtenue en binarisant la note :
+\[
+  y = \mathbb{1}\left[\,\text{quality} \geq 7\,\right] =
+  \begin{cases} 1 & \text{bon vin,}\\ 0 & \text{sinon.}\end{cases}
+\]
+La note brute est ensuite retirée des variables explicatives, puisqu'elle contient directement la réponse.
+
+\subsection{Distribution des classes}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{distribution_classes}
+\caption{Distribution des notes, de la cible binaire et part de bons vins par type.}
+\end{figure}
+
+Les classes sont \cle{déséquilibrées} : seuls \val{19\,\%} des vins sont bons (1\,009 sur 5\,320), soit environ un bon vin pour quatre mauvais. La plupart des vins sont notés 5 ou 6, et les notes extrêmes sont rares. Les rouges sont aussi moins souvent bons (13,5\,\%) que les blancs (20,8\,\%).
+
+\begin{retenir}[Conséquences du déséquilibre]
+\begin{itemize}
+  \item Les découpages train/test et les validations croisées sont \textbf{stratifiés}, pour conserver 19\,\% de bons vins dans chaque partie.
+  \item L'\textbf{accuracy est trompeuse} : un modèle qui prédit toujours « mauvais » obtient déjà 81\,\%. La métrique principale est donc le \textbf{F1-score} de la classe « bon vin » (section~\ref{sec:metriques}).
+  \item Le déséquilibre est corrigé par la \textbf{pondération des classes} et l'\textbf{ajustement du seuil de décision}, plutôt que par un sur-échantillonnage qui créerait des vins artificiels.
+\end{itemize}
+\end{retenir}
+
+% =====================================================================
+\section{Analyse exploratoire}
+\chapeau{Nous étudions ici la distribution de chaque variable selon la classe, puis les corrélations, pour repérer les variables les plus utiles et les redondances.}
+
+\subsection{Distributions selon la classe}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{histogrammes}
+\caption{Distributions des variables selon la classe (0 = mauvais, 1 = bon).}
+\label{fig:histo}
+\end{figure}
+
+La figure~\ref{fig:histo} fait ressortir plusieurs points :
+\begin{itemize}
+  \item l'\textbf{alcool} est la variable qui sépare le mieux les classes : la distribution des bons vins est nettement décalée vers les fortes teneurs ;
+  \item les bons vins sont aussi \textbf{moins denses}, avec un peu moins de chlorures et d'acidité volatile ;
+  \item pour les autres variables (pH, sulfates, \SO{} libre, acidité fixe), les deux distributions se recouvrent largement : \textit{aucune variable ne suffit à elle seule} ;
+  \item six variables ont une asymétrie supérieure à 1, ce qui justifie une transformation logarithmique.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\linewidth]{boxplots_par_classe}
+\caption{Boxplots des variables selon la classe.}
+\end{figure}
+
+\subsection{Corrélations}
+Nous calculons deux coefficients : celui de \textbf{Pearson}, qui mesure une relation linéaire, et celui de \textbf{Spearman}, calculé sur les rangs, qui détecte toute relation monotone et résiste mieux aux valeurs extrêmes.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{matrices_correlation}
+\caption{Matrices de corrélation de Pearson (à gauche) et de Spearman (à droite).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\linewidth]{correlation_cible}
+\caption{Corrélation de chaque variable avec la cible.}
+\label{fig:corrcible}
+\end{figure}
+
+\subsubsection{Corrélations avec la cible}
+L'alcool est de loin la variable la plus corrélée à la cible ($r = \val{0{,}42}$), suivie de la densité ($-0{,}30$), des chlorures ($-0{,}16$) et de l'acidité volatile ($-0{,}14$). Pour les chlorures, le coefficient de Spearman ($-0{,}25$) est plus fort que celui de Pearson : la relation est monotone mais \textit{non linéaire}. Le \SO{} libre, les sulfates, le pH et l'acidité fixe n'ont presque aucune corrélation linéaire avec la cible.
+
+\subsubsection{Corrélations entre variables}
+La \cle{multicolinéarité} est marquée : \SO{} libre et \SO{} total ($0{,}72$, le libre étant une partie du total), densité et alcool ($-0{,}67$), densité et sucre ($0{,}52$). Le type de vin est fortement lié au \SO{} total ($-0{,}69$) et à l'acidité volatile ($0{,}65$). Ces redondances rendent les coefficients de la \modele{Logistic Regression} instables et contredisent l'hypothèse d'indépendance de \modele{Naive Bayes}.
+
+% =====================================================================
+\section{Sélection de variables et prétraitement}
+\chapeau{Nous cherchons d'abord les variables utiles avec plusieurs méthodes complémentaires, puis nous décrivons les transformations appliquées avant les modèles.}
+
+\subsection{Méthodes de sélection}
+Toutes les méthodes sont appliquées sur le \textbf{jeu d'apprentissage uniquement} (80\,\% des données), pour ne pas utiliser d'information du jeu de test. Nous combinons les trois familles vues en cours :
+\begin{itemize}
+  \item \textbf{filtres} : test ANOVA $F$ et information mutuelle, qui notent chaque variable seule vis-à-vis de la cible, et facteur d'inflation de la variance $\mathrm{VIF}_j = 1/(1-R_j^2)$, qui mesure la redondance d'une variable avec les autres ;
+  \item \textbf{wrapper} : RFECV, qui retire une à une les variables les moins utiles à une \modele{Logistic Regression} et mesure le F1 en validation croisée ;
+  \item \textbf{méthodes embarquées} : \modele{Logistic Regression} pénalisée $L_1$ (qui annule les coefficients inutiles) et importances d'une \modele{Random Forest}.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{selection_variables}
+\caption{RFECV (à gauche), coefficients $L_1$ (au centre) et importances de la \modele{Random Forest} (à droite).}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{Synthèse des méthodes de sélection (\ok{} = variable jugée utile par la méthode).}
+\label{tab:selection}
+\begin{tabularx}{\linewidth}{l C C C C C C C}
+\toprule
+\tete{Variable} & \tete{ANOVA} & \tete{Info.\,mut.} & \tete{RFECV} & \tete{$L_1$} & \tete{Forest} & \tete{Votes} & \tete{VIF}\\
+\midrule
+\var{volatile_acidity} & \ok & \ok & \ok & \ok & \ok & \textbf{5} & 2,2\\
+\var{density} & \ok & \ok & \ok & \ok & \ok & \textbf{5} & \textcolor{vin}{\textbf{19,7}}\\
+\var{alcohol} & \ok & \ok & \ok & \ok & \ok & \textbf{5} & 5,1\\
+\var{chlorides} & \ok & \ok & & \ok & \ok & 4 & 1,7\\
+\var{total_sulfur_dioxide} & \ok & \ok & & \ok & \ok & 4 & 4,0\\
+\var{fixed_acidity} & \ok & & \ok & \ok & & 3 & 5,0\\
+\var{citric_acid} & \ok & \ok & & & \ok & 3 & 1,7\\
+\var{residual_sugar} & \ok & & \ok & \ok & & 3 & 8,2\\
+\var{ph} & \ok & & \ok & \ok & & 3 & 2,4\\
+\var{sulphates} & & & \ok & \ok & & 2 & 1,6\\
+\var{free_sulfur_dioxide} & & & & \ok & & 1 & 2,3\\
+\var{is_red} & \ok & & & & & 1 & 6,7\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Résultats et décision}
+Trois variables font \textbf{consensus} : l'alcool, la densité et l'acidité volatile, retenues par les cinq méthodes. La densité a un \val{VIF de 19,7}, au-dessus du seuil usuel de 10 : elle est presque entièrement expliquée par l'alcool et le sucre.
+
+Les méthodes ne sont pas toujours d'accord. RFECV conserve par exemple les sulfates et le pH, faibles pris isolément mais \textit{utiles en combinaison} avec les autres variables. Un vote à la majorité (au moins 3 méthodes sur 5) écarterait \var{free_sulfur_dioxide}, \var{is_red} et \var{sulphates}.
+
+Nous avons mesuré l'effet de ce retrait en validation croisée (tableau~\ref{tab:defaut-cv}, colonne « 9 var. ») : il \textbf{dégrade légèrement} les meilleurs modèles (F1 $-0{,}011$ pour la \modele{Logistic Regression}, $-0{,}012$ pour le \modele{SVM}, $-0{,}007$ pour la \modele{Random Forest}) et n'améliore que le \modele{Decision Tree} non élagué, le modèle le plus instable. Avec 12 variables pour 4\,256 exemples d'apprentissage, la dimension n'est pas un problème.
+
+\begin{retenir}
+Les \textbf{12 variables sont conservées}. La multicolinéarité est prise en charge par la régularisation de la \modele{Logistic Regression} et du \modele{SVM}.
+\end{retenir}
+
+\subsection{Prétraitement}\label{sec:pretraitement}
+Le prétraitement est intégré avec le modèle dans un \texttt{Pipeline} scikit-learn \cite{sklearn}. Il est donc \textbf{réappris sur chaque pli} d'apprentissage pendant la validation croisée, ce qui évite toute fuite d'information. Il comporte trois étapes :
+\begin{enumerate}
+  \item \textbf{Écrêtage} de chaque variable entre ses quantiles à 0,5\,\% et 99,5\,\%, estimés sur le train, avec un transformateur \texttt{QuantileClipper} écrit pour le projet :
+  \[ x \;\mapsto\; \min\!\big(\max(x,\, q_{0{,}005}),\ q_{0{,}995}\big). \]
+  \item \textbf{Transformation logarithmique} $x \mapsto \log(1+x)$ des six variables d'asymétrie supérieure à 1. L'asymétrie des chlorures passe ainsi de 5,5 à 3,2 et celle du sucre de 1,8 à 0,5.
+  \item \textbf{Standardisation} $z = (x-\mu)/\sigma$, indispensable pour \modele{k-NN} et le \modele{SVM}, qui reposent sur des distances, et pour la \modele{Logistic Regression} régularisée.
+\end{enumerate}
+Les arbres ne sont pas sensibles à ces transformations monotones. Nous appliquons tout de même le même pipeline à tous les modèles, pour que la comparaison soit équitable.
+
+% =====================================================================
+\section{Modélisation et première évaluation}
+\chapeau{Cette partie justifie le choix des modèles, définit les métriques, puis compare les modèles avec leurs hyperparamètres par défaut.}
+
+\subsection{Choix des modèles}
+\begin{table}[H]
+\centering\small
+\caption{Modèles étudiés et intérêt sur ces données.}
+\begin{tabularx}{\linewidth}{>{\sffamily}l >{\raggedright\arraybackslash}p{3.2cm} L}
+\toprule
+\tete{Modèle} & \tete{Type} & \tete{Intérêt et limites sur ces données}\\
+\midrule
+Logistic Regression & Linéaire, probabiliste & Modèle de référence interprétable, faible variance ; limité si la frontière n'est pas linéaire.\\
+k-NN & Non linéaire, à base de distances & Capte des frontières locales ; sensible à l'échelle et au bruit ; $k$ règle le compromis biais/variance.\\
+Decision Tree & Non linéaire, à règles & Aucune hypothèse sur les distributions, lisible ; forte variance s'il n'est pas élagué.\\
+Naive Bayes & Probabiliste génératif & Rapide et stable ; suppose des variables indépendantes et gaussiennes, ce qui est faux ici.\\
+SVM (RBF) & Non linéaire, marge maximale & Adapté à des variables continues standardisées ; la marge souple $C$ le rend robuste au bruit.\\
+Random Forest & Ensemble d'arbres & Réduit la variance d'un arbre unique ; modèle de référence.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Le \modele{SVM} utilise le \textbf{noyau gaussien} (RBF) :
+\[
+  K(\mathbf{x},\mathbf{x}') = \exp\!\big(-\gamma\,\lVert \mathbf{x}-\mathbf{x}'\rVert^2\big),
+\]
+où $\gamma$ fixe la portée de l'influence de chaque point et $C$ le coût des erreurs de marge. Pour la \modele{Logistic Regression}, le \modele{Decision Tree}, le \modele{SVM} et la \modele{Random Forest}, le déséquilibre est compensé par l'option \var{class_weight} réglée sur \var{balanced}, qui pondère chaque classe par l'inverse de sa fréquence. \modele{k-NN} et \modele{Naive Bayes} n'offrent pas cette option.
+
+\subsection{Métriques et protocole}\label{sec:metriques}
+En notant VP, FP et FN les vrais positifs, faux positifs et faux négatifs pour la classe « bon vin », nous utilisons :
+\[
+  \text{Précision} = \frac{\mathrm{VP}}{\mathrm{VP}+\mathrm{FP}}, \qquad
+  \text{Rappel} = \frac{\mathrm{VP}}{\mathrm{VP}+\mathrm{FN}}, \qquad
+  F_1 = 2\cdot\frac{\text{Précision}\cdot\text{Rappel}}{\text{Précision}+\text{Rappel}}.
+\]
+La \textbf{précision} indique la part de vrais bons vins parmi ceux annoncés comme bons, le \textbf{rappel} la part de bons vins retrouvés. Le \textbf{F1-score}, leur moyenne harmonique, est notre critère principal. La \textbf{ROC-AUC} complète l'analyse : elle mesure la capacité du modèle à classer un bon vin au-dessus d'un mauvais, \textit{indépendamment du seuil}.
+
+Chaque modèle est évalué en \textbf{validation croisée stratifiée à 5 plis} sur le train, puis réentraîné sur tout le train et évalué \textbf{une seule fois} sur le test (20\,\%, soit 1\,064 vins dont 202 bons).
+
+\subsection{Résultats avec les hyperparamètres par défaut}
+\begin{table}[H]
+\centering\small
+\caption{Validation croisée à 5 plis, modèles par défaut (12 variables, sauf colonne « 9 var. »).}
+\label{tab:defaut-cv}
+\begin{tabularx}{0.95\linewidth}{>{\sffamily}l C C C C C}
+\toprule
+\tete{Modèle} & \tete{F1 (12 var.)} & \tete{F1 (9 var.)} & \tete{ROC-AUC} & \tete{F1 train} & \tete{Écart}\\
+\midrule
+SVM (RBF) & \textbf{0,543} & 0,531 & 0,844 & 0,585 & 0,04\\
+Logistic Regression & \textbf{0,543} & 0,531 & 0,834 & 0,546 & 0,00\\
+Naive Bayes & 0,499 & 0,498 & 0,777 & 0,499 & 0,00\\
+k-NN ($k=5$) & 0,451 & 0,453 & 0,791 & 0,626 & 0,17\\
+Random Forest & 0,440 & 0,433 & \textbf{0,848} & 1,000 & 0,56\\
+Decision Tree & 0,415 & 0,434 & 0,639 & 1,000 & 0,58\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Résultats sur le jeu de test, modèles par défaut (seuil 0,5).}
+\label{tab:defaut-test}
+\begin{tabularx}{0.95\linewidth}{>{\sffamily}l C C C C C}
+\toprule
+\tete{Modèle} & \tete{Accuracy} & \tete{Précision} & \tete{Rappel} & \tete{F1} & \tete{ROC-AUC}\\
+\midrule
+SVM (RBF) & 0,740 & 0,410 & \textbf{0,842} & \textbf{0,551} & 0,855\\
+Logistic Regression & 0,732 & 0,397 & 0,792 & 0,529 & 0,822\\
+k-NN & 0,834 & 0,585 & 0,426 & 0,493 & 0,806\\
+Naive Bayes & 0,744 & 0,391 & 0,619 & 0,479 & 0,765\\
+Decision Tree & 0,803 & 0,480 & 0,465 & 0,472 & 0,674\\
+Random Forest & \textbf{0,842} & \textbf{0,681} & 0,317 & 0,432 & \textbf{0,878}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{confusion_defaut}
+\caption{Matrices de confusion sur le test, modèles par défaut.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{roc_defaut}
+\caption{Courbes ROC (à gauche) et précision-rappel (à droite), modèles par défaut.}
+\end{figure}
+
+Les tableaux~\ref{tab:defaut-cv} et~\ref{tab:defaut-test} montrent \textbf{deux comportements opposés} :
+\begin{itemize}
+  \item les modèles pondérés (\modele{Logistic Regression}, \modele{SVM}) trouvent \val{80 à 84\,\%} des bons vins, au prix de nombreux faux positifs (précision proche de 0,40) ;
+  \item la \modele{Random Forest} et \modele{k-NN} sont au contraire \textit{prudents} : bonne précision, mais plus de la moitié des bons vins manqués.
+\end{itemize}
+La \modele{Random Forest} a pourtant la \textbf{meilleure ROC-AUC} (0,878) : ses probabilités classent bien les vins, c'est le seuil de 0,5 qui ne lui convient pas. Cette observation motive l'ajustement du seuil (section~\ref{sec:seuil}). Elle obtient aussi la meilleure accuracy (0,842) pour le plus faible F1, ce qui confirme que l'accuracy est inadaptée ici.
+
+\subsection{Analyse biais / variance}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{learning_curves_defaut}
+\caption{Courbes d'apprentissage (F1 en fonction de la taille du jeu d'apprentissage), modèles par défaut.}
+\end{figure}
+
+Les courbes d'apprentissage permettent de situer chaque modèle :
+\begin{itemize}
+  \item \textbf{\modele{Decision Tree} et \modele{Random Forest} : variance très forte.} F1 de 1,00 en apprentissage contre 0,42 à 0,44 en validation : ces modèles apprennent les données par cœur. Il faudra limiter la profondeur et grossir les feuilles.
+  \item \textbf{\modele{k-NN} ($k=5$) : variance assez forte} (0,63 contre 0,45). Avec peu de voisins, la frontière suit le bruit.
+  \item \textbf{\modele{Logistic Regression} et \modele{Naive Bayes} : biais fort, variance faible.} Les scores d'apprentissage et de validation sont presque égaux et les courbes se rejoignent vite : davantage de données ne les aiderait pas, ils sont limités par leur forme.
+  \item \textbf{\modele{SVM} RBF : bon compromis.} Écart faible (0,04) et meilleur score en validation : le noyau RBF apporte la non-linéarité qui manque à la \modele{Logistic Regression}, sans sur-apprendre.
+\end{itemize}
+
+% =====================================================================
+\section{Optimisation des hyperparamètres}
+\chapeau{Nous réglons les hyperparamètres de chaque modèle par Grid Search et Random Search, puis nous réévaluons les modèles optimisés de façon plus robuste.}
+
+\subsection{Espaces de recherche}
+Pour chaque modèle, nous lançons deux recherches, toutes deux en \textbf{validation croisée stratifiée à 5 plis} sur le train avec le F1 comme critère :
+\begin{itemize}
+  \item une \textbf{\textit{Grid Search}}, qui essaie toutes les combinaisons d'une grille ;
+  \item une \textbf{\textit{Random Search}}, qui tire 40 combinaisons au hasard, souvent selon des lois log-uniformes pour les paramètres d'échelle comme $C$ ou $\gamma$.
+\end{itemize}
+Les grilles portent sur les hyperparamètres qui contrôlent la \textbf{complexité} des modèles (tableau~\ref{tab:espaces}).
+
+\begin{table}[H]
+\centering\small
+\caption{Hyperparamètres explorés et meilleure configuration trouvée.}
+\label{tab:espaces}
+\begin{tabularx}{\linewidth}{>{\sffamily}l L L}
+\toprule
+\tete{Modèle} & \tete{Hyperparamètres explorés} & \tete{Meilleure configuration}\\
+\midrule
+Logistic Regression & $C \in [10^{-3}, 10^{2}]$, pénalité $L_1$/$L_2$, pondération & $C \approx 3{,}2$ ; $L_1$ ; balanced (grille)\\
+k-NN & $k \in [1, 51]$, poids, distance ($p = 1$ ou 2) & $k = 5$ ; poids distance ; $p = 1$ (grille)\\
+Decision Tree & profondeur, taille min.\ des feuilles, critère, pondération, \var{ccp_alpha} & profondeur 3 ; feuilles $\geq 20$ ; entropie ; balanced (grille)\\
+Naive Bayes & \var{var_smoothing} $\in [10^{-12}, 1]$ & \var{var_smoothing} $= 0{,}1$ (grille)\\
+SVM (RBF) & $C \in [0{,}1;\,100]$, $\gamma \in [0{,}01;\,1]$, pondération & $C = 3$ ; $\gamma = 0{,}03$ ; balanced (grille)\\
+Random Forest & nombre d'arbres, profondeur, feuilles, \var{max_features}, pondération & 473 arbres ; feuilles $\geq 7$ ; \var{sqrt} ; \var{balanced_subsample} (aléatoire)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Grid Search ou Random Search ?}
+\begin{table}[H]
+\centering\small
+\caption{F1 en validation croisée à 5 plis (nombre de combinaisons testées entre parenthèses).}
+\label{tab:grid-random}
+\begin{tabularx}{\linewidth}{>{\sffamily}l C C C C C}
+\toprule
+\tete{Modèle} & \tete{F1 Grid} & \tete{F1 Random} & \tete{Durée Grid} & \tete{Durée Random} & \tete{Gain / défaut}\\
+\midrule
+Random Forest & 0,558 (36) & \textbf{0,567} (40) & 30 s & 42 s & \textbf{+0,127}\\
+SVM (RBF) & \textbf{0,551} (84) & 0,546 (40) & 42 s & 22 s & +0,008\\
+Logistic Regression & \textbf{0,543} (44) & 0,542 (40) & 0,7 s & 0,6 s & +0,000\\
+Decision Tree & \textbf{0,515} (180) & 0,512 (40) & 2,8 s & 0,7 s & \textbf{+0,100}\\
+Naive Bayes & 0,500 (13) & 0,500 (13) & 0,2 s & 0,2 s & +0,001\\
+k-NN & \textbf{0,487} (104) & 0,476 (40) & 15 s & 6,6 s & +0,035\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{sensibilite_hyperparametres}
+\caption{Sensibilité du F1 aux hyperparamètres (\modele{k-NN}, \modele{Decision Tree}, \modele{SVM}).}
+\label{fig:sensibilite}
+\end{figure}
+
+\subsubsection{Gains de l'optimisation}
+L'optimisation profite surtout aux \textbf{modèles à forte variance} : le \modele{Decision Tree} passe de 0,415 à \val{0,515} grâce à un élagage fort (profondeur 3), et la \modele{Random Forest} de 0,440 à \val{0,567} avec des feuilles plus grandes. Le gain est presque nul pour la \modele{Logistic Regression} et \modele{Naive Bayes}, dont les réglages par défaut étaient déjà proches de l'optimum.
+
+La figure~\ref{fig:sensibilite} illustre le \textbf{compromis biais/variance}. Pour le \modele{Decision Tree}, le F1 de validation est maximal à une profondeur de 3 puis diminue, alors que le score d'apprentissage continue de croître. Pour le \modele{SVM}, un $\gamma$ trop grand rend l'influence de chaque point trop locale et le F1 chute.
+
+\subsubsection{Comparaison des deux méthodes}
+La \textit{Random Search} obtient des scores très proches de la grille (écart d'au plus 0,011), environ \textbf{deux fois plus vite} pour le \modele{SVM} et \modele{k-NN}. Elle fait même mieux pour la \modele{Random Forest} (0,567 contre 0,558), car elle essaie davantage de valeurs distinctes que notre grille, assez grossière. La grille reste préférable quand l'espace est petit (\modele{Naive Bayes}, \modele{Logistic Regression}). Pour chaque modèle, nous gardons la meilleure des deux recherches.
+
+\subsection{Évaluation des modèles optimisés}
+Le score obtenu pendant la recherche est \textit{légèrement optimiste}, puisqu'il a été maximisé sur ces mêmes plis. Chaque modèle optimisé est donc réévalué par une \textbf{validation croisée à 10 plis répétée 3 fois} (30 plis, nouveau découpage), puis sur le test.
+
+\begin{table}[H]
+\centering\small
+\caption{Modèles optimisés : validation croisée répétée $10\times3$ et jeu de test (seuil 0,5).}
+\label{tab:optimises}
+\begin{tabularx}{\linewidth}{>{\sffamily}l c C C C C C}
+\toprule
+\tete{Modèle} & \tete{F1 CV} & \tete{ROC-AUC CV} & \tete{F1 train} & \tete{Écart} & \tete{F1 test} & \tete{AUC test}\\
+\midrule
+Random Forest & \textbf{0,564} $\pm$ 0,036 & \textbf{0,849} & 0,788 & 0,22 & \textbf{0,593} & \textbf{0,869}\\
+\retenu SVM (RBF) & 0,547 $\pm$ 0,032 & 0,847 & 0,569 & 0,02 & 0,540 & 0,851\\
+Logistic Regression & 0,542 $\pm$ 0,035 & 0,835 & 0,544 & 0,00 & 0,528 & 0,822\\
+Decision Tree & 0,518 $\pm$ 0,029 & 0,797 & 0,525 & 0,01 & 0,488 & 0,791\\
+Naive Bayes & 0,498 $\pm$ 0,033 & 0,781 & 0,501 & 0,00 & 0,484 & 0,767\\
+k-NN & 0,495 $\pm$ 0,047 & 0,809 & 1,000$^{*}$ & 0,51 & 0,510 & 0,840\\
+\bottomrule
+\end{tabularx}
+\par\vspace{4pt}
+\begin{minipage}{\linewidth}\footnotesize\color{gris}$^{*}$ Avec des poids « distance », chaque point d'apprentissage est son propre voisin à distance nulle : le F1 d'apprentissage de \modele{k-NN} vaut donc mécaniquement 1.\end{minipage}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.74\linewidth]{f1_cv_optimises}
+\caption{Distribution du F1 sur les 30 plis, modèles optimisés.}
+\end{figure}
+
+Le \textbf{classement est stable} : \modele{Random Forest}, puis \modele{SVM} et \modele{Logistic Regression}, puis \modele{Decision Tree}, \modele{Naive Bayes} et \modele{k-NN}. Sur les mêmes 30 plis, la \modele{Random Forest} bat le \modele{SVM} \val{23 fois}, avec un gain moyen de 0,017 de F1 (écart-type de la différence : 0,027). L'avantage existe mais il est \textit{faible}, du même ordre que la variation d'un pli à l'autre. Les scores sur le test sont cohérents avec la validation croisée : l'optimisation n'a pas sur-appris les plis de validation.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{confusion_optimises}
+\caption{Matrices de confusion sur le test, modèles optimisés.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{roc_optimises}
+\caption{Courbes ROC et précision-rappel, modèles optimisés.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{learning_curves_optimises}
+\caption{Courbes d'apprentissage, modèles optimisés.}
+\end{figure}
+
+Côté biais/variance, l'optimisation a bien changé le profil des modèles :
+\begin{itemize}
+  \item le \modele{Decision Tree} élagué n'a presque plus de variance, mais garde un \textbf{biais fort} ;
+  \item la \modele{Random Forest} conserve un \textbf{écart important} entre apprentissage et validation (0,79 contre 0,56), même si sa courbe de validation continue de monter avec la taille de l'échantillon ;
+  \item le \modele{SVM} a un \textbf{écart faible} (0,57 contre 0,55) et une courbe de validation stable ;
+  \item la \modele{Logistic Regression} et \modele{Naive Bayes} restent limités par leur biais.
+\end{itemize}
+
+% =====================================================================
+\section{Modèle final}
+\chapeau{Nous ajustons le seuil de décision de chaque modèle, choisissons le modèle final, puis analysons ses performances et les variables qui comptent.}
+
+\subsection{Ajustement du seuil de décision}\label{sec:seuil}
+Un classifieur prédit « bon » lorsque la probabilité estimée $\hat p(\mathbf{x})$ dépasse un seuil $t$, par défaut $t = 0{,}5$. Avec des classes déséquilibrées, ce choix n'est \textbf{pas forcément optimal} pour le F1. Pour chaque modèle, nous retenons
+\[
+  t^{\star} = \operatorname*{arg\,max}_{t \,\in\, \{0{,}05;\ 0{,}06;\ \dots;\ 0{,}95\}} \; F_1\big(y,\ \mathbb{1}[\,\hat p_{\text{OOF}} \geq t\,]\big),
+\]
+où $\hat p_{\text{OOF}}$ désigne les probabilités \textbf{hors-pli} (\textit{out-of-fold}) du jeu d'apprentissage : chaque vin est prédit par un modèle qui ne l'a pas vu. Le seuil est ensuite appliqué tel quel au test, qui \textbf{n'intervient donc pas} dans son choix.
+
+\begin{table}[H]
+\centering\small
+\caption{Effet de l'ajustement du seuil (précision et rappel mesurés au seuil ajusté).}
+\label{tab:seuil}
+\begin{tabularx}{\linewidth}{>{\sffamily}l C C C C C C}
+\toprule
+\tete{Modèle} & \tete{Seuil $t^\star$} & \tete{F1 hors-pli} & \tete{F1 test (0,5)} & \tete{F1 test ($t^\star$)} & \tete{Précision} & \tete{Rappel}\\
+\midrule
+Random Forest & 0,50 & 0,567 & 0,593 & \textbf{0,593} & 0,536 & 0,663\\
+\retenu SVM (RBF) & 0,25 & 0,561 & 0,540 & \textbf{0,583} & 0,470 & 0,767\\
+k-NN & 0,26 & 0,527 & 0,510 & 0,566 & 0,465 & 0,723\\
+Logistic Regression & 0,60 & 0,555 & 0,528 & 0,531 & 0,436 & 0,678\\
+Decision Tree & 0,50 & 0,515 & 0,488 & 0,488 & 0,366 & 0,733\\
+Naive Bayes & 0,46 & 0,503 & 0,484 & 0,476 & 0,385 & 0,624\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Le seuil optimal s'éloigne nettement de 0,5 pour plusieurs modèles. Pour le \modele{SVM}, l'abaisser à \val{0,25} fait passer le F1 de test de 0,540 à \val{0,583}. Pour la \modele{Random Forest}, il reste à 0,5 : la pondération des classes corrige déjà le déséquilibre.
+
+\subsection{Choix du modèle : SVM RBF}
+Au seuil de 0,5, la \modele{Random Forest} est un peu meilleure. Une fois les seuils ajustés, l'écart avec le \modele{SVM} n'est plus que d'\textbf{environ 0,01} (0,567 contre 0,561 hors-pli, 0,593 contre 0,583 sur le test), bien en dessous de la variation entre plis (environ 0,03). En performance, les deux modèles sont donc \textbf{équivalents}.
+
+Pour les départager, nous suivons le critère demandé par le sujet, le \cle{compromis biais/variance}. L'écart entre apprentissage et validation est de \val{0,02} pour le \modele{SVM} contre \val{0,22} pour la \modele{Random Forest}, et la complexité du \modele{SVM} ne dépend que de deux hyperparamètres ($C$ et $\gamma$).
+
+Cet argument doit cependant être \textit{nuancé} : un écart élevé est normal pour une forêt et ne l'empêche pas de bien généraliser, et la dispersion des scores entre plis est proche pour les deux modèles (0,036 contre 0,032). La \modele{Random Forest} resterait donc un choix défendable si seul le score comptait.
+
+\begin{retenir}[Modèle retenu]
+\modele{SVM} à noyau RBF avec $C = 3$, $\gamma = 0{,}03$, classes pondérées et un seuil de décision $t^\star = 0{,}25$.
+\end{retenir}
+
+\subsection{Performances sur le jeu de test}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{modele_final}
+\caption{Modèle final : matrice de confusion, courbe ROC et choix du seuil.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Performances du modèle final sur le jeu de test.}
+\label{tab:final}
+\vspace{2pt}
+\begin{minipage}{0.185\linewidth}\tuile{0,791}{Accuracy}\end{minipage}\hfill
+\begin{minipage}{0.185\linewidth}\tuile{0,470}{Précision}\end{minipage}\hfill
+\begin{minipage}{0.185\linewidth}\tuile{0,767}{Rappel}\end{minipage}\hfill
+\begin{minipage}{0.185\linewidth}\tuile{0,583}{F1-score}\end{minipage}\hfill
+\begin{minipage}{0.185\linewidth}\tuile{0,851}{ROC-AUC}\end{minipage}
+\end{table}
+
+Concrètement, sur les \val{202 bons vins} du test, le modèle en détecte \val{155}, soit 77\,\%. Parmi les 330 vins qu'il annonce comme bons, 47\,\% le sont réellement.
+
+L'analyse des erreurs est rassurante : sur les 175 faux positifs, \val{89\,\%} sont des vins \textbf{notés 6}, juste sous la limite, et seulement 20 sont notés 4 ou 5. Le modèle se trompe donc surtout sur des vins « presque bons », que même des dégustateurs pourraient noter différemment.
+
+\subsection{Interprétation}
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.49\linewidth}\centering
+  \includegraphics[width=\linewidth]{importance_permutation}
+  \caption{Importance par permutation (\modele{SVM}, test).}
+\end{subfigure}\hfill
+\begin{subfigure}{0.49\linewidth}\centering
+  \includegraphics[width=\linewidth]{coefficients_logistique}
+  \caption{Coefficients de la \modele{Logistic Regression}.}
+\end{subfigure}
+\caption{Importance des variables et sens de leur effet.}
+\label{fig:interpretation}
+\end{figure}
+
+\subsubsection{Importance des variables}
+Pour le \modele{SVM}, la \textbf{densité} est de loin la variable la plus importante : le F1 baisse de \val{0,21} quand ses valeurs sont mélangées au hasard. Elle résume à la fois l'alcool et le sucre. Les autres variables apportent chacune une contribution modeste mais non nulle (0,03 à 0,06), ce qui confirme qu'il valait mieux toutes les garder.
+
+\subsubsection{Sens des effets}
+Les coefficients de la \modele{Logistic Regression} indiquent dans quel sens joue chaque variable :
+\begin{itemize}
+  \item \textbf{augmentent} la probabilité d'un bon vin : l'alcool, le sucre, l'acidité fixe, le pH, le \SO{} libre et les sulfates ;
+  \item \textbf{diminuent} cette probabilité : la densité ($-1{,}1$), l'acidité volatile, le \SO{} total et les chlorures.
+\end{itemize}
+Les coefficients positifs du sucre et de l'acidité fixe se lisent \textit{« à densité égale »} : ils compensent leur corrélation avec la densité, ce qui illustre l'instabilité des coefficients en présence de multicolinéarité.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{arbre_decision}
+\caption{\modele{Decision Tree} optimisé (3 premiers niveaux, valeurs standardisées).}
+\label{fig:arbre}
+\end{figure}
+
+\subsubsection{Règles de décision}
+Le \modele{Decision Tree} élagué fournit des règles lisibles (figure~\ref{fig:arbre}) : la première coupure porte sur l'\textbf{alcool}, la suivante sur l'\textbf{acidité volatile}. Un vin plus alcoolisé et pauvre en acide acétique est en général mieux noté, ce qui rejoint les connaissances œnologiques.
+
+% =====================================================================
+\section{Mise en production (bonus)}
+\chapeau{En plus du notebook, le projet est organisé comme un petit logiciel réutilisable, qui répond aux quatre bonus du sujet.}
+
+\subsection{Organisation du code}
+Le code réutilisable est regroupé dans le paquet \texttt{src/wine\_quality/} : chargement des données, prétraitement, configuration du modèle final et prédiction avec contrôle des entrées. Le script \texttt{src/train.py} réentraîne le modèle final avec les hyperparamètres et le seuil retenus, puis le sauvegarde dans \texttt{models/best\_model.joblib}. Le notebook, l'application (\texttt{app/}) et les tests (\texttt{tests/}) utilisent tous ce même code, ce qui garantit que le modèle servi est exactement celui étudié dans ce rapport.
+
+\subsection{Les quatre bonus}
+\begin{itemize}
+  \item \textbf{Dépôt GitHub} : le code est disponible sur \href{https://github.com/albvnn/ml-projet-s7}{github.com/albvnn/ml-projet-s7}, avec un README qui détaille l'installation et l'utilisation.
+  \item \textbf{Tests unitaires} : 35 tests vérifient le chargement et le nettoyage des données, le prétraitement (bornes apprises sur le train uniquement), la validation des saisies, la cohérence des prédictions avec le seuil, les performances minimales du modèle sauvegardé et les routes de l'application.
+  \item \textbf{Conteneurisation} : le \texttt{Dockerfile} installe les dépendances, entraîne le modèle, \textit{lance les tests pendant la construction}, puis sert l'application avec \texttt{gunicorn} sur le port 5000.
+  \item \textbf{Application web} : un formulaire permet de saisir les 11 mesures et le type de vin, et affiche la probabilité d'être un bon vin et la décision. Un avertissement apparaît si une valeur sort des plages vues à l'entraînement. Une API JSON (\texttt{POST /api/predict}) permet aussi d'intégrer le modèle dans un autre outil.
+\end{itemize}
+
+\subsection{Reproduire les résultats}
+\begin{table}[H]
+\centering\small
+\caption{Commandes principales.}
+\begin{tabularx}{\linewidth}{l >{\ttfamily\small\raggedright\arraybackslash}X}
+\toprule
+\tete{Étape} & \tete{Commande}\\
+\midrule
+Installer les dépendances & pip install -r requirements-notebook.txt\\
+Exécuter le notebook & jupyter notebook notebooks/projet\_qualite\_vin.ipynb\\
+Entraîner le modèle final & python src/train.py\\
+Lancer les tests & python -m pytest\\
+Lancer l'application & python app/app.py\\
+Construire l'image Docker & docker build -t wine-quality .\\
+Lancer le conteneur & docker run -p 5000:5000 wine-quality\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+\clearpage
+\section{Conclusion}
+\chapeau{Nous résumons les résultats du projet, puis nous discutons ses limites et les pistes d'amélioration.}
+
+\subsection{Bilan}
+Nous avons construit une \textbf{chaîne complète} de classification de la qualité du vin :
+\begin{enumerate}
+  \item \textbf{nettoyage} des données, avec la suppression de 18\,\% de doublons ;
+  \item \textbf{analyse exploratoire}, qui montre le rôle central de l'alcool et la forte multicolinéarité ;
+  \item \textbf{sélection de variables} croisant cinq méthodes, qui conduit à garder les 12 variables ;
+  \item \textbf{prétraitement} dans un pipeline : écrêtage, transformation logarithmique et standardisation ;
+  \item \textbf{comparaison et optimisation} de six modèles, puis ajustement du seuil de décision.
+\end{enumerate}
+
+Le modèle retenu, un \modele{SVM} à noyau RBF avec un seuil de 0,25, atteint sur le test un \val{F1 de 0,58}, un \val{rappel de 0,77} et une \val{ROC-AUC de 0,85}. L'alcool, la densité et l'acidité volatile sont les variables les plus déterminantes.
+
+\subsection{Limites}
+\begin{itemize}
+  \item Le F1 \textbf{plafonne entre 0,55 et 0,60} pour tous les modèles. La note provient d'une dégustation, donc subjective, et des vins aux mesures très proches peuvent recevoir 6 ou 7 : une partie de l'erreur est \textit{irréductible} avec ces seules variables.
+  \item Le seuil de 7 sépare artificiellement des vins notés 6 et 7 très semblables, ce qui explique une grande partie des faux positifs.
+  \item Le jeu ne contient que des \textit{Vinho Verde} : le modèle ne se généralise pas forcément à d'autres régions viticoles.
+\end{itemize}
+
+\subsection{Perspectives}
+\begin{itemize}
+  \item Une \textbf{régression} ou une \textbf{classification ordinale} sur la note complète exploiterait mieux l'information que la seule frontière à 7.
+  \item Des modèles de \textbf{\textit{gradient boosting}} (XGBoost, LightGBM), souvent performants sur des données tabulaires.
+  \item Un \textbf{modèle séparé} pour les rouges et les blancs, dont les profils chimiques diffèrent beaucoup.
+  \item La \textbf{calibration des probabilités}, pour que la probabilité affichée par l'application soit directement interprétable.
+  \item Surtout, des \textbf{variables supplémentaires} (cépage, millésime, prix), absentes du jeu de données pour des raisons de confidentialité.
+\end{itemize}
+
+% ------------------------------------------------------------- Références
+{\renewcommand{\refname}{Références}
+\begin{thebibliography}{9}
+\bibitem{cortez} P.~Cortez, A.~Cerdeira, F.~Almeida, T.~Matos et J.~Reis. \textit{Modeling wine preferences by data mining from physicochemical properties}. Decision Support Systems, 47(4) : 547--553, 2009.
+\bibitem{sklearn} F.~Pedregosa \textit{et al.} \textit{Scikit-learn: Machine Learning in Python}. Journal of Machine Learning Research, 12 : 2825--2830, 2011.
+\end{thebibliography}}
+
+\end{document}

@@ -9,14 +9,14 @@ Prédire si un vin est **bon** (note ≥ 7/10) à partir de ses 11 mesures physi
 
 | Modèle (optimisé) | F1 CV 10×3 | ROC-AUC CV | F1 test (seuil ajusté) | ROC-AUC test |
 |---|---|---|---|---|
-| Forêt aléatoire (référence) | 0,564 | 0,849 | 0,593 | 0,869 |
-| **SVM RBF — modèle retenu** | **0,547** | **0,847** | **0,583** | **0,851** |
-| Régression logistique | 0,542 | 0,835 | 0,531 | 0,822 |
-| Arbre de décision | 0,518 | 0,797 | 0,488 | 0,791 |
+| Random Forest (référence) | 0,564 | 0,849 | 0,593 | 0,869 |
+| **SVM RBF (modèle retenu)** | **0,547** | **0,847** | **0,583** | **0,851** |
+| Logistic Regression | 0,542 | 0,835 | 0,531 | 0,822 |
+| Decision Tree | 0,518 | 0,797 | 0,488 | 0,791 |
 | Naive Bayes | 0,498 | 0,781 | 0,476 | 0,767 |
 | k-NN | 0,495 | 0,809 | 0,566 | 0,840 |
 
-Modèle final : **SVM à noyau RBF** (C = 3, γ = 0,03, classes pondérées, seuil de décision 0,25), choisi pour son compromis biais/variance (écart train/validation de 0,02 contre 0,22 pour la forêt, à performance quasi égale). Sur le jeu de test : F1 = 0,583, rappel = 0,767, précision = 0,470, ROC-AUC = 0,851.
+Modèle final : **SVM RBF** (C = 3, γ = 0,03, classes pondérées, seuil de décision 0,25), choisi pour son compromis biais/variance (écart train/validation de 0,02 contre 0,22 pour la Random Forest, à performance quasi égale). Sur le jeu de test : F1 = 0,583, rappel = 0,767, précision = 0,470, ROC-AUC = 0,851.
 
 ## Contenu
 
@@ -24,7 +24,8 @@ Modèle final : **SVM à noyau RBF** (C = 3, γ = 0,03, classes pondérées, seu
 ├── data/                         jeu de données UCI (rouge + blanc)
 ├── notebooks/projet_qualite_vin.ipynb   notebook complet (exécuté)
 ├── reports/
-│   ├── Rapport_technique_qualite_vin.docx   rapport technique
+│   ├── Rapport_technique_qualite_vin.pdf    rapport technique
+│   ├── rapport/rapport.tex       source LaTeX du rapport (tectonic rapport.tex)
 │   ├── figures/                  figures générées par le notebook
 │   └── resultats_*.csv           tableaux de résultats
 ├── src/
@@ -75,7 +76,7 @@ L'image entraîne le modèle et exécute les tests pendant la construction, puis
 3. Visualisations : histogrammes, boxplots, matrices de corrélation (Pearson, Spearman)
 4. Sélection de variables : ANOVA, information mutuelle, VIF, RFECV, Lasso (L1), importances de forêt
 5. Prétraitement en pipeline : écrêtage des extrêmes, log des variables asymétriques, standardisation
-6. Modèles : régression logistique, k-NN, arbre de décision, Naive Bayes, SVM (+ forêt aléatoire)
+6. Modèles : Logistic Regression, k-NN, Decision Tree, Naive Bayes, SVM (+ Random Forest)
 7. Évaluation : accuracy, précision, rappel, F1, matrices de confusion, ROC/AUC, courbes d'apprentissage
 8. Optimisation : Grid Search et Random Search en validation croisée 5-fold, puis évaluation 10-fold × 3
 9. Seuil de décision ajusté sur des prédictions hors-pli, interprétation (permutation, coefficients, arbre)
