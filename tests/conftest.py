@@ -26,7 +26,7 @@ def small_bundle(dataset):
                      ("model", LogisticRegression(max_iter=2000, class_weight="balanced"))])
     pipe.fit(dataset[ALL_FEATURES], dataset[TARGET])
     return {"pipeline": pipe, "threshold": 0.5, "features": ALL_FEATURES,
-            "model_name": "Régression logistique (test)", "metrics": {"f1": 0.5, "roc_auc": 0.8}}
+            "model_name": "Logistic Regression (test)", "metrics": {"f1": 0.5, "roc_auc": 0.8}}
 
 
 @pytest.fixture(scope="session")

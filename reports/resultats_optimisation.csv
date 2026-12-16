@@ -1,13 +1,13 @@
 modèle,recherche,combinaisons,durée (s),F1 CV,ROC-AUC CV,F1 train,meilleurs paramètres
-Régression logistique,Grid,44,0.7338130830030423,0.5428896005711253,0.83378531729124,0.5451602938903937,"{'C': np.float64(3.16228), 'class_weight': 'balanced', 'penalty': 'l1'}"
-Régression logistique,Random,40,0.6236547919979785,0.5424424314402202,0.833778201506085,0.5448151562789855,"{'C': np.float64(1.14621), 'class_weight': 'balanced', 'penalty': 'l2'}"
-k-NN,Grid,104,15.265546917013125,0.48657150439434177,0.8034611196833736,1.0,"{'n_neighbors': 5, 'p': 1, 'weights': 'distance'}"
-k-NN,Random,40,7.049176207976416,0.4759365814769391,0.8301827343002298,1.0,"{'n_neighbors': 14, 'p': 1, 'weights': 'distance'}"
-Arbre de décision,Grid,180,3.125848750001751,0.5146925150684709,0.7959363425156247,0.5259892322718293,"{'class_weight': 'balanced', 'criterion': 'entropy', 'max_depth': 3, 'min_samples_leaf': 20}"
-Arbre de décision,Random,40,0.8203618339903187,0.5122120284090084,0.7924035406672438,0.5214221012887772,"{'ccp_alpha': np.float64(0.00812), 'class_weight': 'balanced', 'criterion': 'entropy', 'max_depth': 7, 'min_samples_leaf': 2, 'min_samples_split': 22}"
-Naive Bayes,Grid,13,0.1978597920096945,0.5001917611710857,0.7789215400531003,0.5004124419914804,{'var_smoothing': np.float64(0.1)}
-Naive Bayes,Random,13,0.19749904100899585,0.4997116144732985,0.7774141530851513,0.4993685610260877,{'var_smoothing': np.float64(0.02478)}
-SVM (RBF),Grid,84,43.04316245901282,0.551315500689445,0.8441412548113219,0.5699565002033867,"{'C': 3, 'class_weight': 'balanced', 'gamma': 0.03}"
-SVM (RBF),Random,40,22.248302874999354,0.5462996761756603,0.8346241606579335,0.6617964341681682,"{'C': np.float64(0.9457), 'class_weight': 'balanced', 'gamma': np.float64(0.24638)}"
-Forêt aléatoire,Grid,36,29.889416333986446,0.5584165427116375,0.8412291700364207,0.8104879143260948,"{'class_weight': 'balanced', 'max_depth': 10, 'max_features': 0.5, 'min_samples_leaf': 3, 'n_estimators': 300}"
-Forêt aléatoire,Random,40,41.16380345899961,0.5669377487417574,0.846787468203058,0.7856473384665611,"{'class_weight': 'balanced_subsample', 'max_depth': 30, 'max_features': 'sqrt', 'min_samples_leaf': 7, 'n_estimators': 473}"
+Logistic Regression,Grid,44,0.7567099160514772,0.5428896005711253,0.8337871091169312,0.5451602938903937,"{'C': np.float64(3.16228), 'class_weight': 'balanced', 'penalty': 'l1'}"
+Logistic Regression,Random,40,0.7283973749727011,0.5424424314402202,0.833778201506085,0.5448151562789855,"{'C': np.float64(1.14621), 'class_weight': 'balanced', 'penalty': 'l2'}"
+k-NN,Grid,104,17.63508883304894,0.48657150439434177,0.8034611196833736,1.0,"{'n_neighbors': 5, 'p': 1, 'weights': 'distance'}"
+k-NN,Random,40,7.6587082501500845,0.4759365814769391,0.8301827343002298,1.0,"{'n_neighbors': 14, 'p': 1, 'weights': 'distance'}"
+Decision Tree,Grid,180,3.530094207962975,0.5146925150684709,0.7959363425156247,0.5259892322718293,"{'class_weight': 'balanced', 'criterion': 'entropy', 'max_depth': 3, 'min_samples_leaf': 20}"
+Decision Tree,Random,40,0.7650007919874042,0.5122120284090084,0.7924035406672438,0.5214221012887772,"{'ccp_alpha': np.float64(0.00812), 'class_weight': 'balanced', 'criterion': 'entropy', 'max_depth': 7, 'min_samples_leaf': 2, 'min_samples_split': 22}"
+Naive Bayes,Grid,13,0.1872865001205355,0.5001917611710857,0.7789215400531003,0.5004124419914804,{'var_smoothing': np.float64(0.1)}
+Naive Bayes,Random,13,0.24263533297926188,0.4997116144732985,0.7774141530851513,0.4993685610260877,{'var_smoothing': np.float64(0.02478)}
+SVM (RBF),Grid,84,37.90237708296627,0.551315500689445,0.8441412548113219,0.5699565002033867,"{'C': 3, 'class_weight': 'balanced', 'gamma': 0.03}"
+SVM (RBF),Random,40,24.108112958958372,0.5462996761756603,0.8346241606579335,0.6617964341681682,"{'C': np.float64(0.9457), 'class_weight': 'balanced', 'gamma': np.float64(0.24638)}"
+Random Forest,Grid,36,33.75191450002603,0.5584165427116375,0.8412291700364207,0.8104879143260948,"{'class_weight': 'balanced', 'max_depth': 10, 'max_features': 0.5, 'min_samples_leaf': 3, 'n_estimators': 300}"
+Random Forest,Random,40,52.04923245799728,0.5669377487417574,0.846787468203058,0.7856473384665611,"{'class_weight': 'balanced_subsample', 'max_depth': 30, 'max_features': 'sqrt', 'min_samples_leaf': 7, 'n_estimators': 473}"
