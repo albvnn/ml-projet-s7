@@ -1,7 +1,8 @@
 # Classification de la qualité du vin
 
-Projet de **Machine Learning 1** — EFREI, 2026-2027
-**Groupe :** Mathieu Dubust, Alban Pascal, Noah Delhi
+Projet de **Machine Learning 1** — EFREI, 2026-2027  
+**Groupe :** Mathieu Dubust, Alban Pascal, Noah Delhi  
+**Dépôt GitHub :** [github.com/albvnn/ml-projet-s7](https://github.com/albvnn/ml-projet-s7)
 
 Prédire si un vin est **bon** (note ≥ 7/10) à partir de ses 11 mesures physico-chimiques et de son type (rouge/blanc), avec le jeu de données [Wine Quality (UCI)](https://archive.ics.uci.edu/dataset/186/wine+quality).
 
